@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loan Approval Prediction</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;background:#0f2e54;margin:0}
+    .card{max-width:900px;margin:40px auto;background:#fff;border-radius:16px;padding:28px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{font-weight:600}
+    select,input{width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px}
+    button{padding:12px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer}
+    .primary{background:#0f2e54;color:#fff}
+    #out{margin-left:16px;font-weight:bold;}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Loan Approval Prediction</h2>
+    <div class="grid">
+      <div>
+        <label for="Credit_History">Credit History</label>
+        <select id="Credit_History">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+      <div>
+        <label for="Property_Area">Property Area</label>
+        <select id="Property_Area">
+          <option value="Urban">Urban</option>
+          <option value="Rural">Rural</option>
+          <option value="Semiurban">Semiurban</option>
+        </select>
+      </div>
+      <div>
+        <label for="ApplicantIncome">Applicant Income</label>
+        <input id="ApplicantIncome" type="number" placeholder="e.g. 5000" required />
+      </div>
+      <div>
+        <label for="CoapplicantIncome">Coapplicant Income</label>
+        <input id="CoapplicantIncome" type="number" placeholder="e.g. 1200" required />
+      </div>
+      <div>
+        <label for="LoanAmount">Loan Amount (in thousands)</label>
+        <input id="LoanAmount" type="number" placeholder="e.g. 150" required />
+      </div>
+      <div>
+        <label for="Loan_Amount_Term">Loan Amount Term</label>
+        <input id="Loan_Amount_Term" type="number" placeholder="e.g. 360" required />
+      </div>
+      <div>
+        <label for="Dependents">Dependents</label>
+        <select id="Dependents">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3+">3+</option>
+        </select>
+      </div>
+      <div>
+        <label for="Education">Education</label>
+        <select id="Education">
+          <option value="Graduate">Graduate</option>
+          <option value="Not Graduate">Not Graduate</option>
+        </select>
+      </div>
+      <div>
+        <label for="Gender">Gender</label>
+        <select id="Gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <div>
+        <label for="Married">Married</label>
+        <select id="Married">
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div>
+        <label for="Self_Employed">Self Employed</label>
+        <select id="Self_Employed">
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+      <button id="btnPredict" class="primary">Predict</button>
+      <span id="out"></span>
+    </div>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    function payload() {
+      return {
+        Credit_History: $("Credit_History").value,
+        Property_Area: $("Property_Area").value,
+        ApplicantIncome: $("ApplicantIncome").value,
+        CoapplicantIncome: $("CoapplicantIncome").value,
+        LoanAmount: $("LoanAmount").value,
+        Loan_Amount_Term: $("Loan_Amount_Term").value,
+        Dependents: $("Dependents").value,
+        Education: $("Education").value,
+        Gender: $("Gender").value,
+        Married: $("Married").value,
+        Self_Employed: $("Self_Employed").value
+      };
+    }
+    $("btnPredict").addEventListener("click", async () => {
+      const out = $("out");
+      out.textContent = "Predicting...";
+      try {
+        const r = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload())
+        });
+        const data = await r.json();
+        if (data.ok) {
+          out.textContent = `Prediction: ${data.prediction}`;
+        } else {
+          out.textContent = "Error: " + data.error;
+        }
+      } catch (e) {
+        out.textContent = "Error: " + e;
+      }
+    });
+  </script>
+</body>
+</html>
